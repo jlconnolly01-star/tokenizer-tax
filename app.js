@@ -1,4 +1,4 @@
-import { loadAll } from "./tokenizer.js";
+import { loadAll } from "./tokenizer.js?v=3";
 
 /* ============================================================
    The Tokenizer Tax

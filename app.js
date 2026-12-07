@@ -103,7 +103,7 @@ function setStatus(kind, msg){ $("status").className = "status " + kind; $("stat
    MAP
    ============================================================ */
 const map = (() => {
-  const canvas = $("map"), box = $("mapbox"), tip = $("tip");
+  const canvas = $("map-canvas"), box = $("mapbox"), tip = $("tip");
   const ctx = canvas.getContext("2d");
   const land = topojson.feature(LAND, LAND.objects.land);
   const sphere = { type: "Sphere" };
@@ -117,6 +117,7 @@ const map = (() => {
   for (const d of M){ d._c0 = d._c1 = color(ratio(d)); }
 
   function layout(){
+    if (!box.clientWidth) return;   // the map tab is hidden; this runs again when it opens
     W = box.clientWidth;
     H = Math.round(W * (W < 600 ? 0.56 : 0.5));
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -680,6 +681,7 @@ const tail = (() => {
 
   function draw(){
     const W = canvas.clientWidth || canvas.parentElement.clientWidth;
+    if (!W) return;   // the tab is hidden; this runs again when it opens
     const cell = W < 500 ? 3 : W < 800 ? 5 : 7, gap = W < 500 ? 1 : 2, step = cell + gap;
     const cols = Math.floor((W + gap) / step);
     const n = N_LIVING, rows = Math.ceil(n / cols);
@@ -694,6 +696,45 @@ const tail = (() => {
   new ResizeObserver(draw).observe(canvas.parentElement);
   onTk(draw);
   return { draw };
+})();
+
+/* ============================================================
+   TABS: one section at a time. The address bar keeps the open tab
+   (#map, #why, ...) so links and the back button work.
+   ============================================================ */
+(() => {
+  const btns = [...document.querySelectorAll("#tabs [role=tab]")];
+  const ids = btns.map(b => b.dataset.tab);
+  const tbar = $("tbar");
+  function show(id, { focus = false, push = true, scroll = true } = {}){
+    if (!ids.includes(id)) id = "map";
+    for (const b of btns){
+      const on = b.dataset.tab === id;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      $(b.dataset.tab).hidden = !on;
+      if (on){ if (focus) b.focus(); b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    }
+    if (push && location.hash.slice(1) !== id) history.pushState(null, "", "#" + id);
+    if (scroll){
+      // put the top of the new tab right under the sticky bar, so it starts at the top of the screen
+      const top = $(id).getBoundingClientRect().top + scrollY - tbar.offsetHeight;
+      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    }
+  }
+  btns.forEach((b, i) => {
+    b.addEventListener("click", () => show(b.dataset.tab));
+    b.addEventListener("keydown", e => {
+      const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (k){ e.preventDefault(); show(ids[(i + k + ids.length) % ids.length], { focus: true }); }
+      if (e.key === "Home"){ e.preventDefault(); show(ids[0], { focus: true }); }
+      if (e.key === "End"){ e.preventDefault(); show(ids.at(-1), { focus: true }); }
+    });
+  });
+  document.querySelectorAll(".next").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+  addEventListener("popstate", () => show(location.hash.slice(1), { push: false }));
+  show(location.hash.slice(1) || "map", { push: false, scroll: false });
+  if (location.hash) requestAnimationFrame(() => window.scrollTo(0, 0));
 })();
 
 /* ============================================================

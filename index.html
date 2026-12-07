@@ -201,7 +201,7 @@
     --f-script:"Newsreader","Noto Sans Ethiopic","Noto Sans Myanmar","Noto Sans Khmer","Noto Sans Tamil","Noto Sans Bengali","Noto Sans Devanagari","Noto Sans Thai","Noto Sans Arabic","Noto Sans Hebrew","Noto Sans Georgian","Noto Sans Armenian","Noto Sans Tibetan","Noto Sans Canadian Aboriginal","Noto Sans Syriac","Noto Sans Tai Viet","Noto Sans Chakma","Noto Sans Cherokee","Noto Sans Thaana","Noto Sans Gujarati","Noto Sans Yi","Noto Sans Kannada","Noto Sans Tai Tham","Noto Sans Lao","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Sinhala","Noto Sans Telugu","Noto Sans Vai","Noto Sans Tifinagh","Hiragino Sans","PingFang SC","Apple SD Gothic Neo","Noto Sans CJK JP","Noto Sans CJK SC","Noto Sans CJK KR",system-ui,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
+  html{-webkit-text-size-adjust:100%}
   body{background:var(--ocean);color:var(--ink);font-family:var(--f-text);font-size:19px;line-height:1.55;-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
   a{color:inherit}
   :focus-visible{outline:2px solid var(--c2);outline-offset:2px}
@@ -246,10 +246,25 @@
   .status.bad i{background:var(--c8)}
   @media(max-width:600px){ .tpick > span{display:none} .seg button{padding:6px 10px;font-size:14px} .status{font-size:12px} }
 
+
+  /* ---------- tabs ---------- */
+  .tabs-row{border-bottom:1px solid var(--rule)}
+  .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -6px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;font-family:var(--f-ui);font-size:15.5px;font-weight:500;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:13px 10px 11px;cursor:pointer;white-space:nowrap}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--c2)}
+  .panel{border-top:0;padding:56px 0 64px;min-height:60vh}
+  #map.panel{padding-top:14px}
+  .panel[hidden]{display:none}
+  .next{margin-top:48px;font-family:var(--f-ui);font-size:15.5px;font-weight:500;color:var(--ocean);background:var(--ink);border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
+  .next:hover{background:#fff}
+  @media(max-width:600px){ .panel{padding:40px 0 52px} .tabs button{font-size:14.5px;padding:12px 8px 10px} }
+
   /* ---------- map ---------- */
   .mapbox{position:relative;margin-top:4px}
-  #map{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-  #map:active{cursor:grabbing}
+  #map-canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+  #map-canvas:active{cursor:grabbing}
   .tip{position:absolute;pointer-events:none;z-index:5;background:rgba(8,20,37,.96);border:1px solid var(--coast);border-radius:6px;padding:9px 12px;font-family:var(--f-ui);font-size:14px;line-height:1.35;color:var(--ink-2);max-width:250px;opacity:0;transition:opacity .12s}
   .tip b{display:block;font-size:16px;color:var(--ink);font-weight:600;margin-bottom:2px}
   .tip .r{font-size:22px;font-weight:600}
@@ -292,7 +307,6 @@
 
   /* ---------- sections ---------- */
   section{padding:96px 0;border-top:1px solid var(--rule)}
-  main > .wrap{padding-bottom:72px}
   @media(max-width:600px){ section{padding:64px 0} }
   .duel{display:grid;grid-template-columns:1fr;gap:16px;margin-top:30px}
   .card{background:var(--ocean-2);border:1px solid var(--rule);border-radius:8px;padding:22px 24px}
@@ -407,7 +421,6 @@
   .closer{margin-top:56px;font-size:clamp(30px,4.2vw,48px);line-height:1.12;font-weight:500;letter-spacing:-.015em;max-width:21em}
 
   /* method + footer */
-  #method{padding:80px 0 40px}
   .method{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 56px}
   @media(max-width:860px){ .method{grid-template-columns:1fr} }
   .method h3{font-size:24px}
@@ -441,6 +454,17 @@
 </header>
 
 <div class="tbar" id="tbar">
+  <nav class="tabs-row" aria-label="Sections"><div class="wrap"><div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" id="tab-map" aria-controls="map" aria-selected="true" tabindex="0" data-tab="map">The map</button>
+    <button type="button" role="tab" id="tab-same" aria-controls="same" aria-selected="false" tabindex="-1" data-tab="same">Same sentence</button>
+    <button type="button" role="tab" id="tab-try" aria-controls="try" aria-selected="false" tabindex="-1" data-tab="try">Try it yourself</button>
+    <button type="button" role="tab" id="tab-table" aria-controls="table" aria-selected="false" tabindex="-1" data-tab="table">All 444 languages</button>
+    <button type="button" role="tab" id="tab-bill" aria-controls="bill" aria-selected="false" tabindex="-1" data-tab="bill">The bill</button>
+    <button type="button" role="tab" id="tab-why" aria-controls="why" aria-selected="false" tabindex="-1" data-tab="why">Why it happens</button>
+    <button type="button" role="tab" id="tab-fix" aria-controls="fix" aria-selected="false" tabindex="-1" data-tab="fix">Who the fix helped</button>
+    <button type="button" role="tab" id="tab-tail" aria-controls="tail" aria-selected="false" tabindex="-1" data-tab="tail">The gray dots</button>
+    <button type="button" role="tab" id="tab-method" aria-controls="method" aria-selected="false" tabindex="-1" data-tab="method">How I measured it</button>
+  </div></div></nav>
   <div class="wrap">
     <div class="tpick"><span>Reading every number on this page with</span>
       <div class="seg" role="group" aria-label="Tokenizer">
@@ -454,9 +478,10 @@
 </div>
 
 <main>
+<section id="map" class="panel" role="tabpanel" aria-labelledby="tab-map">
 <div class="wrap">
   <div class="mapbox" id="mapbox">
-    <canvas id="map" aria-label="World map of 6,742 living languages. Each dot is a language. Colored dots are languages where Article 1 of the Universal Declaration of Human Rights was measured, colored by how many times more tokens it takes than English. Gray dots have no copy of the Declaration to measure." role="img"></canvas>
+    <canvas id="map-canvas" aria-label="World map of 6,742 living languages. Each dot is a language. Colored dots are languages where Article 1 of the Universal Declaration of Human Rights was measured, colored by how many times more tokens it takes than English. Gray dots have no copy of the Declaration to measure." role="img"></canvas>
     <div class="tip" id="tip" role="status"></div>
   </div>
   <div class="map-ui">
@@ -485,11 +510,13 @@
     </div>
   </div>
 </div>
+<div class="wrap"><button type="button" class="next" data-go="same">Next: Same sentence</button></div>
+</section>
 
-<section id="same">
+<section id="same" class="panel" role="tabpanel" aria-labelledby="tab-same" hidden>
   <div class="wrap">
     <h2>Same sentence, different bill.</h2>
-    <div class="col"><p>Every dot on the map is measured on one sentence: Article 1 of the Universal Declaration of Human Rights. It's the most translated document in the world, so it's the fairest way to compare. Here it is in English and in Amharic, the federal working language of Ethiopia.</p></div>
+    <div class="col"><p>Every colored dot on the map is measured on one sentence: Article 1 of the Universal Declaration of Human Rights. It's the most translated document in the world, so it's the fairest way to compare. Here it is in English and in Amharic, the federal working language of Ethiopia.</p></div>
     <div class="duel">
       <div class="card">
         <div class="card-top"><div><div class="card-name">English</div><div class="card-meta">Latin script</div></div><div class="big" id="d-en-n">33<small>tokens</small></div></div>
@@ -502,9 +529,10 @@
     </div>
     <p class="note" id="d-note" style="margin-top:14px"></p>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="try">Next: Try it yourself</button></div>
 </section>
 
-<section id="try">
+<section id="try" class="panel" role="tabpanel" aria-labelledby="tab-try" hidden>
   <div class="wrap">
     <h2>Try it yourself.</h2>
     <div class="col"><p>Type anything, in any language, and watch it get cut up. All three tokenizers run right here in your browser, so nothing you type gets sent anywhere.</p></div>
@@ -521,9 +549,10 @@
       <div class="presets" id="presets"><span>Load Article 1 in</span></div>
     </div>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="table">Next: All 444 languages</button></div>
 </section>
 
-<section id="table">
+<section id="table" class="panel" role="tabpanel" aria-labelledby="tab-table" hidden>
   <div class="wrap">
     <h2>All 444 languages.</h2>
     <div class="col"><p>Same meaning in every row. Switch tokenizers at the top of the page to see who got cheaper and who didn't. Click any row to see its tokens.</p></div>
@@ -551,9 +580,10 @@
     <button class="btn more" type="button" id="more"></button>
     <p class="note" style="margin-top:14px">Speakers are rough totals in millions from the Unicode CLDR population estimates. Where CLDR only counts a whole language group, that total is used, so Mandarin's number covers all Chinese. A dash means no estimate.</p>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="bill">Next: The bill</button></div>
 </section>
 
-<section id="bill">
+<section id="bill" class="panel" role="tabpanel" aria-labelledby="tab-bill" hidden>
   <div class="wrap">
     <h2>The bill.</h2>
     <div class="col"><p>A token is what you pay for. It's also the unit of memory, because a model can only hold so many tokens at once. Every extra token costs money and takes up room.</p></div>
@@ -576,9 +606,10 @@
     <h3 style="margin-top:46px">The same text, priced in the 26 languages from my first draft</h3>
     <div class="cost-list" id="cost-list"></div>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="why">Next: Why it happens</button></div>
 </section>
 
-<section id="why">
+<section id="why" class="panel" role="tabpanel" aria-labelledby="tab-why" hidden>
   <div class="wrap">
     <h2>Why it happens.</h2>
 
@@ -600,6 +631,13 @@
       <div class="fig"><div id="wordcmp"></div><div class="callout" id="bytes"></div></div>
     </div>
 
+  </div>
+<div class="wrap"><button type="button" class="next" data-go="fix">Next: Who the fix helped</button></div>
+</section>
+
+<section id="fix" class="panel" role="tabpanel" aria-labelledby="tab-fix" hidden>
+  <div class="wrap">
+    <h2>Who the fix helped.</h2>
     <div class="why">
       <div>
         <h3>The fix went where the text already was.</h3>
@@ -618,9 +656,10 @@
       <div class="fig"><div id="slope"></div><div class="fig-cap">The 26 languages from my first draft. Lower is cheaper. Hover or tap a line to follow one language.</div></div>
     </div>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="tail">Next: The gray dots</button></div>
 </section>
 
-<section id="tail">
+<section id="tail" class="panel" role="tabpanel" aria-labelledby="tab-tail" hidden>
   <div class="wrap">
     <h2>The gray dots.</h2>
     <div class="col">
@@ -631,9 +670,10 @@
     <div class="wkey" id="wkey"></div>
     <p class="closer" id="closer"></p>
   </div>
+<div class="wrap"><button type="button" class="next" data-go="method">Next: How I measured it</button></div>
 </section>
 
-<section id="method">
+<section id="method" class="panel" role="tabpanel" aria-labelledby="tab-method" hidden>
   <div class="wrap">
     <div class="method">
       <div>
